@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Marks | School Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f7fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .card {
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-radius: 10px;
+        }
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 2rem;
+        }
+        .student-info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .student-info h5 {
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+        }
+        .form-control:focus {
+            border-color: #f5576c;
+            box-shadow: 0 0 0 0.2rem rgba(245, 87, 108, 0.25);
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="bi bi-school"></i> School Management
+            </a>
+            <div class="ms-auto">
+                <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-6">
+                <!-- Student Info -->
+                <div class="student-info">
+                    <small class="opacity-75">STUDENT</small>
+                    <h5>{{ student.user.first_name }}</h5>
+                    <div class="mt-2">
+                        <small>Roll Number: <strong>{{ student.roll_number }}</strong></small><br>
+                        <small>Class: <strong>{{ student.class_field|default:"N/A" }}</strong></small>
+                    </div>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Form Card -->
+                <div class="form-card">
+                    <h4 class="mb-4">
+                        <i class="bi bi-pencil-square"></i> 
+                        {% if mark %}Edit Marks{% else %}Enter Marks{% endif %}
+                    </h4>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-book"></i> Subject</label>
+                            <div class="form-control" style="background: #f0f0f0;">
+                                <strong>{{ subject.name }}</strong> ({{ subject.code }})
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.marks.id_for_label }}" class="form-label">
+                                <i class="bi bi-percent"></i> Marks (0-100)
+                            </label>
+                            {{ form.marks }}
+                            {% if form.marks.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.marks.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if mark %}
+                            <div class="alert alert-info mb-4">
+                                <small>
+                                    <i class="bi bi-info-circle"></i> 
+                                    Current Grade: <strong>{{ mark.grade }}</strong>
+                                </small>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-submit text-white">
+                                <i class="bi bi-check"></i> {% if mark %}Update{% else %}Save{% endif %} Marks
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Grade Information -->
+                    <div class="mt-5 pt-4 border-top">
+                        <h6 class="mb-3">Grading Scale</h6>
+                        <div class="row text-center">
+                            <div class="col-6 col-md-4 mb-2">
+                                <span class="badge bg-success p-2">A+ 90-100</span>
+                            </div>
+                            <div class="col-6 col-md-4 mb-2">
+                                <span class="badge bg-success p-2">A 80-89</span>
+                            </div>
+                            <div class="col-6 col-md-4 mb-2">
+                                <span class="badge bg-info p-2">B 70-79</span>
+                            </div>
+                            <div class="col-6 col-md-4 mb-2">
+                                <span class="badge bg-warning p-2">C 60-69</span>
+                            </div>
+                            <div class="col-6 col-md-4 mb-2">
+                                <span class="badge bg-danger p-2">D 50-59</span>
+                            </div>
+                            <div class="col-6 col-md-4 mb-2">
+                                <span class="badge bg-danger p-2">F Below 50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
